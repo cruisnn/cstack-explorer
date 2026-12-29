@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CStacK — Portable AI skills</title>
+<meta name="description" content="Explore 31 portable AI skills. Try a decision, check the reasoning and copy the instructions into your next chat.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<link rel="stylesheet" href="style.css">
+<script defer src="skills.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#library">Skip to skills</a>
+<header><div class="wrap nav">
+<a class="logo" href="./" aria-label="CStacK home"><span id="symbol"></span>CStacK</a>
+<nav><a href="#library">Skill library</a><button id="guide">How to use</button></nav>
+<button class="outline" id="studio"><span class="swatch"></span><span>Brand studio</span></button>
+</div></header>
+<main>
+<section class="hero wrap" aria-labelledby="headline">
+<div class="intro">
+<div class="eyebrow"><span class="signal"></span> Portable AI skills</div>
+<h1 id="headline">Switch AIs.<br><em>Keep your rules.</em></h1>
+<p>Give your next AI the same instructions you trust today. Pick a skill, try it on an example, then copy it into any chat.</p>
+<div class="actions"><a class="solid" href="#library"><span data-icon="grid"></span>Explore 31 skills</a><button class="outline" id="try"><span data-icon="play"></span>Try a case</button></div>
+</div>
+<div class="stage">
+<div class="dots"></div>
+<svg id="model" viewBox="0 0 600 490" role="group" aria-label="Five skill groups. Drag to turn the stack or choose a layer." xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="controls">
+<button id="expand" aria-pressed="false" title="Spread the layers"><span data-icon="layers"></span><span id="spreadLabel">Expand</span></button>
+<span class="hint"><span data-icon="move"></span>Drag to rotate</span>
+<button id="reset" aria-label="Reset view" title="Reset view"><span data-icon="reset"></span></button>
+</div>
+</div>
+</section>
+<section id="library" tabindex="-1"><div class="wrap">
+<div class="bar"><h2>Skill library <sup id="count">31</sup></h2>
+<label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Find a skill or a problem" aria-label="Find a skill or a problem"><kbd>/</kbd></label>
+</div>
+<div id="filters" class="filters" aria-label="Skill groups" role="group"></div>
+<div id="cards"></div>
+<p id="none" hidden>No skills match that search. <button class="link" id="clear">Show all skills</button></p>
+</div></section>
+</main>
+<footer><div class="wrap"><b>CStacK</b><button id="credits">Licence & credits</button><button id="help">How to use</button></div></footer>
+<dialog id="modal" aria-labelledby="heading">
+<div class="top"><span class="eyebrow" id="context"></span><button id="close" aria-label="Close"><span data-icon="close"></span></button></div>
+<div class="body"><h2 id="heading"></h2><div id="detail"></div></div>
+</dialog>
+<div id="notice" role="status"></div>
+</body>
+</html>
