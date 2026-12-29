@@ -157,16 +157,16 @@ em{letter-spacing:-.052em}
 .sky #studio,.sky .outline{color:#fffcf3;background:#ffffff0e;border:1.5px solid #e2dbff50;border-radius:32px;box-shadow:none}
 .sky #studio:hover,.sky .outline:hover{border-color:var(--cream)}
 .sky :focus-visible{outline-color:var(--gold)}
-.sky .hero{display:block;position:relative;max-width:1320px;width:min(95%,1320px);min-height:0;padding:clamp(32px,3.8vw,68px) 0 clamp(68px,6.5vw,98px)}
+.sky .hero{display:block;position:relative;max-width:1320px;width:min(95%,1320px);min-height:0;padding:8px 0 clamp(48px,4.4vw,76px)}
 .night{position:absolute;left:50%;margin-left:-50vw;top:-78px;width:100vw;height:calc(100% + 90px);pointer-events:none;z-index:-1}
 .clouds{position:absolute;bottom:-2px;left:0;width:100%;height:clamp(56px,8vw,118px);pointer-events:none;z-index:-1}
-.sky .intro{text-align:center;width:52%;margin:auto;padding:0}
-.sky h1{font-size:1rem;line-height:0;margin:0 auto 24px;width:95%}
+.sky .intro{text-align:center;width:100%;margin:auto;padding:0}
+.sky h1{font-size:1rem;line-height:0;margin:0 auto;width:clamp(355px,36vw,500px)}
 #replay{display:block;width:100%;line-height:0;filter:drop-shadow(0 10px 14px #1009384d)}
 #replay svg{width:100%;overflow:visible}
 #replay g[id^=glyph]{transform-box:fill-box;transform-origin:center}
 .message h2{font:800 clamp(1.5rem,2.42vw,2.1rem)/1.2 var(--round);letter-spacing:-.045em}
-.sky .intro p{font-size:clamp(1rem,1.38vw,1.17rem);max-width:452px;margin:10px auto 0;color:#e4dffa;line-height:1.5;text-wrap:balance}
+.sky .intro p{font-size:clamp(1rem,1.38vw,1.17rem);max-width:520px;margin:10px auto 0;color:#e4dffa;line-height:1.5;text-wrap:balance}
 .sky .intro .actions{margin-top:25px;justify-content:center;gap:14px}
 .sky .solid{background:var(--gold);border-radius:42px;color:#211939;box-shadow:0 4px #d68736,0 8px 0 #100c3a7d}
 .sky .actions>*{font:700 1rem var(--round);padding:0 22px;min-height:50px}
@@ -176,12 +176,16 @@ em{letter-spacing:-.052em}
 .tricks button{min-height:44px;color:#d8d3f3;font-size:.91rem}
 .tricks .icon{width:16px}
 #power .icon,#power[aria-pressed=true]{color:var(--gold)}
-.pal{position:absolute;display:flex;align-items:center;flex-direction:column;justify-content:center;width:15.7%;z-index:2;outline-offset:3px;border-radius:38%;-webkit-tap-highlight-color:transparent}
-.pal0{top:4%;left:7%;--angle:-10deg}
-.pal1{top:47%;left:1%;--angle:10deg}
-.pal2{top:6%;right:6%;--angle:11deg}
-.pal3{top:48%;right:1%;--angle:-9deg}
-.buddy{width:100%;overflow:visible;rotate:var(--angle);transition:rotate .22s,scale .22s;filter:drop-shadow(0 12px 10px #08092555)}
+#crew{display:grid;grid-template-columns:repeat(5,1fr);max-width:1080px;margin:14px auto 30px}
+.pal{display:flex;align-items:center;flex-direction:column;min-width:0;outline-offset:3px;border-radius:38%;-webkit-tap-highlight-color:transparent}
+.pal0{--angle:-10deg}
+.pal1{--angle:8deg}
+.pal2{--angle:-4deg}
+.pal3{--angle:9deg}
+.pal4{--angle:-9deg}
+.pal0,.pal4{translate:0 -20%}
+.pal1,.pal3{translate:0 -6%}
+.buddy{width:75%;overflow:visible;rotate:var(--angle);transition:rotate .22s,scale .22s;filter:drop-shadow(0 12px 10px #08092555)}
 .buddy .eyes,.buddy .happy,.boost,.badge{transform-box:fill-box;transform-origin:center;transition:opacity .15s,transform .3s}
 .happy,.boost,.badge{opacity:0}
 .boost,.badge{transform:scale(.4)}
@@ -200,13 +204,13 @@ em{letter-spacing:-.052em}
 #library h2{letter-spacing:-.048em}
 .skill{background:var(--paper);border-color:var(--line);box-shadow:0 3px var(--line)}
 .skill .glyph{border-radius:40%;transform:rotate(-6deg)}
-.skill:nth-child(4n+1) .glyph{background:#ffd7df;color:#892542}
-.skill:nth-child(4n+2) .glyph{background:#bbf2ed;color:#006069}
-.skill:nth-child(4n+3) .glyph{background:#e5d5ff;color:#4d288f}
-.skill:nth-child(4n) .glyph{background:#ffe8ad;color:#774400}
+.skill[data-group="0"] .glyph{background:#e5d5ff;color:#4d288f}
+.skill[data-group="1"] .glyph{background:#ffd7df;color:#892542}
+.skill[data-group="2"] .glyph{background:#ffe8ad;color:#774400}
+.skill[data-group="3"] .glyph{background:#bbf2ed;color:#006069}
+.skill[data-group="4"] .glyph{background:#c8f5d9;color:#135a38}
 @media(max-width:1040px) and (min-width:741px){
- .sky .hero{padding-top:38px;padding-bottom:64px}.sky .nav{height:68px}
- .pal{width:18%}.pal0{left:4%}.pal2{right:4%}.pal1,.pal3{top:48%}
+ .sky .nav{height:68px}
  .sky .intro .actions{gap:9px}.sky .actions>*{padding:0 14px;font-size:.92rem}
  .sky nav,.sky .nav{gap:22px}.job{padding:7px 10px}
 }
@@ -215,18 +219,24 @@ em{letter-spacing:-.052em}
  .sky .logo svg{width:28px;height:28px}.sky nav{gap:15px}.sky nav button{font-size:.85rem;white-space:nowrap}
  .sky #studio{width:40px;height:40px;padding:0;min-height:40px;flex:none}.sky #studio span:last-child{display:none}
  .sky #studio .swatch{display:inline-block;width:19px;height:19px}
- .sky .hero{width:96%;max-width:540px;display:flex;flex-direction:column;align-items:center;padding:18px 0 46px}
- .sky .intro{display:contents}
- .sky h1{width:min(85%,385px);margin:0 auto 10px;order:-2}
- #crew{order:-1;display:grid;grid-template-columns:repeat(4,1fr);width:100%;margin:0 auto 22px}
- .pal{position:relative;inset:auto;width:100%;min-width:0;justify-content:flex-start}
- .buddy{width:93%}.job{font-size:.76rem;background:none;border:0;white-space:normal;padding:5px;line-height:1.18;max-width:84px;text-wrap:balance;margin-top:0}
- .message{width:94%}.message h2{font-size:clamp(1.2rem,6vw,1.6rem)}
+ .sky .hero{width:96%;padding:12px 0 46px}
+ .sky h1{width:min(85%,350px)}
+ #crew{margin:16px auto 20px;grid-template-columns:1fr 1.34fr 1fr 1fr 1fr}
+ .buddy{width:min(87%,98px)}.job{font-size:.81rem;padding:5px 6px;line-height:1.18;margin-top:0}
+ .message{width:94%;margin:auto}.message h2{font-size:clamp(1.2rem,6vw,1.6rem)}
  .sky .intro p{margin-top:8px;font-size:1rem;max-width:376px}
  .sky .intro .actions{margin-top:20px;gap:10px}.sky .actions>*{padding:0 14px;font-size:.91rem;gap:7px;min-height:46px}
  .tricks{margin-top:13px}.tricks button{font-size:.85rem}
  .stack-wrap{display:block;text-align:center;padding-top:32px}.stack-wrap p{margin:8px auto}
  .stack-wrap .stage{margin-top:0}.sky .night{top:-64px;height:calc(100% + 64px)}
+}
+@media(max-width:600px){
+ #crew{display:flex;justify-content:center;flex-wrap:wrap;max-width:415px;row-gap:6px;margin-top:12px}
+ .pal{width:31%;translate:none}
+ .pal1{width:38%}
+ .pal3,.pal4{width:35%}
+ .buddy{width:clamp(78px,22vw,94px)}
+ .job{font-size:clamp(.75rem,3.3vw,.87rem);padding:4px 6px}
 }
 @media(max-width:380px){
  .sky .logo{font-size:1rem}.sky .nav,.sky nav{gap:9px}#view svg{display:none}
@@ -235,4 +245,3 @@ em{letter-spacing:-.052em}
 }
 #spark{pointer-events:none;position:absolute;top:-19px;left:-16px;width:32px;opacity:0;filter:drop-shadow(0 0 8px #ffc928);z-index:3}
 .sky .night{mask-image:linear-gradient(transparent,#000 18%)}
-@media(min-width:741px){.sky .hero{min-height:min(610px,44vw)}}
