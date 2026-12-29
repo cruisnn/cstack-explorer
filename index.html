@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CStacK — Portable AI skills</title>
-<meta name="description" content="Explore 31 portable AI skills. Try a decision, check the reasoning and copy the instructions into your next chat.">
+<meta name="description" content="Explore 31 portable AI skills. Run a neighbourhood cinema and see how each skill works. Change an input, watch the result and read the full instructions.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<link rel="stylesheet" href="style.css?v=categories">
+<link rel="stylesheet" href="style.css?v=cinema">
 <script defer src="skills.js"></script>
-<script defer src="app.js?v=categories"></script>
+<script defer src="cinema.js?v=cinema"></script>
+<script defer src="app.js?v=cinema"></script>
 </head>
 <body>
 <a class="skip" href="#library">Skip to skills</a>
 <main>
 <div class="sky" id="sky">
 <header><div class="wrap nav">
-<a class="logo" href="./" aria-label="CStacK home"><span id="symbol"></span>CStacK</a>
 <nav><a href="#library">Skill library</a><button id="guide">How to use</button>
-<button id="view" aria-controls="stack" aria-expanded="false"><span data-icon="layers"></span><span id="viewName">3D stack</span></button></nav>
+</nav>
 <button class="outline" id="studio" aria-label="Brand studio"><span class="swatch"></span><span>Brand studio</span></button>
 </div></header>
 <section class="hero wrap" aria-label="CStacK skill playground">
@@ -26,11 +26,7 @@
 <div class="intro">
 <h1 id="headline" aria-label="CStacK"><button id="replay" aria-label="Replay the CStacK lettering" title="Replay the lettering"></button></h1>
 <div id="crew" role="group" aria-label="Filter skills by category"></div>
-<div class="message" aria-live="polite" aria-atomic="true">
-<h2 id="ask">What should your AI do better?</h2>
-<p id="reply">Pick a category to try a skill, then copy the instructions into your next chat.</p>
-</div>
-<div class="actions"><a class="solid" href="#library" id="browse"><span data-icon="grid"></span><span id="browseLabel">Explore skills</span></a><button class="outline" id="try"><span data-icon="play"></span><span id="caseName">Try a case</span></button></div>
+<p class="cue" id="cue">Pick a character to see a skill in action.</p>
 <div class="tricks"><button id="again"><span data-icon="reset"></span>Replay logo</button><button id="power" aria-pressed="false"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M11 1 3 12h6l-1 7 9-12h-6l2-6z"/></svg><span id="charge">Power up</span></button></div>
 </div>
 </section>
@@ -40,17 +36,35 @@
 <path fill="var(--surface)" d="M0 63Q50 56 88 97Q173 62 208 107Q243 82 300 104Q350 88 410 111Q515 98 566 111Q670 98 738 111Q794 97 911 111Q974 96 1040 110Q1111 80 1166 104Q1207 80 1252 100Q1300 56 1356 93Q1394 57 1440 60V120H0Z"/>
 </svg>
 </div>
-<section class="stack-view" id="stack" hidden>
-<div class="wrap stack-wrap"><div><h2>Explore the stack</h2><p>Turn the stack and pick a layer to see its skills.</p><button class="link" id="backToCrew">Back to the crew</button></div>
-<div class="stage">
-<div class="dots"></div>
-<svg id="model" viewBox="0 0 600 490" role="group" aria-label="Five skill groups. Drag to turn the stack or choose a layer." xmlns="http://www.w3.org/2000/svg"></svg>
-<div class="controls">
-<button id="expand" aria-pressed="false" title="Spread the layers"><span data-icon="layers"></span><span id="spreadLabel">Expand</span></button>
-<span class="hint"><span data-icon="move"></span>Drag to rotate</span>
-<button id="reset" aria-label="Reset view" title="Reset view"><span data-icon="reset"></span></button>
+<section id="workshop" tabindex="-1" aria-labelledby="skillTitle">
+<div class="wrap">
+<div class="lesson">
+  <div class="lesson-title">
+    <span id="topic" class="eyebrow"></span>
+    <h2 id="skillTitle"></h2>
+    <p id="purpose"></p>
+  </div>
+  <div class="cinema">
+    <div class="marquee"><span>Moonlight Cinema</span><small>Simulation</small></div>
+    <h3 id="sceneTitle"></h3>
+    <div id="scene"></div>
+    <div id="tools"></div>
+  </div>
+  <div class="response"><div id="helper" aria-hidden="true"></div><p id="effect" role="status"></p></div>
 </div>
+<div class="lesson-nav">
+  <button id="previous">Previous skill</button>
+  <a href="#library" id="browse">Skill library</a>
+  <button id="next">Next skill</button>
 </div>
+<details id="manual">
+  <summary>How it works &amp; full instructions</summary>
+  <div class="levels"><button data-level="0">In one line</button><button data-level="1">Plain English</button><button data-level="2">Full instructions</button></div>
+  <div id="explanation"></div>
+  <button class="link" id="simplify">Unslop</button>
+  <button class="solid" id="copy">Copy full skill</button>
+  <div id="feedback" role="status"></div>
+</details>
 </div>
 </section>
 <section id="library" tabindex="-1"><div class="wrap">
