@@ -128,3 +128,13 @@ em{letter-spacing:-.052em}
 @media(max-width:740px){#model{width:112%;margin-left:-6%;overflow:hidden}.stage{overflow:clip}.controls{margin-top:-5px;position:relative}}
 [data-brand="ember"] :is(h1,h2,h3,.logo,.skill strong),.brand[data-brand="ember"] b{font-weight:400;letter-spacing:.008em}
 [data-brand="ember"] em{letter-spacing:-.065em}
+.lab{min-width:0;font:1rem/1.5 Arial,sans-serif}
+#lost{display:block;width:100%;margin:14px 0;accent-color:var(--accent);cursor:pointer}
+#lost:focus-visible{outline:2px solid var(--accent)!important}
+#people{display:grid;grid-template-columns:repeat(19,1fr);gap:4px;margin:15px 0}
+#people i{aspect-ratio:1;border-radius:50%;border:1px solid var(--muted)}
+.served{background:var(--accent)}
+#people .lost{border-radius:2px;background:repeating-linear-gradient(45deg,#da6718 0 3px,transparent 3px 5px)}
+#ideas{display:grid;gap:13px;perspective:600px;padding:18px 0 22px}
+#ideas button{width:min(94%,340px);margin:auto;background:var(--surface);border:1px solid var(--line);padding:10px 4px;border-radius:8px;transform:rotateX(24deg) rotateZ(-3deg);box-shadow:0 5px var(--line),0 9px 12px #142a551e;transition:transform .18s}
+#ideas button[aria-pressed=true]{background:var(--accent);color:var(--on);transform:translateZ(18px) rotateX(18deg) rotateZ(-3deg)}

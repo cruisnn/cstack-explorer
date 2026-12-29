@@ -205,6 +205,46 @@ function showCheckIns(changed){
   $('seats').innerHTML='<svg viewBox="0 0 340 140" aria-hidden="true">'+seats+'</svg>'+
     '<div>Screen A · '+first.join(' ')+'<br>Screen B · '+second.join(' ')+'<br><b>'+unique.size+' distinct IDs out of 12</b></div>';
 }
+const labs = {
+  'claim-tags':showCheckIns,
+  'systems-intelligence':queueLab,
+  'epiphany-stack':ideaLab
+};
+function queueLab(changed){
+  $('seats').innerHTML='<div class="lab"><label for="lost">People who left without help</label>'+
+    '<input type="range" id="lost" min="0" max="8" value="'+(changed?2:5)+'">'+
+    '<div id="people" aria-hidden="true"></div><output for="lost" id="balance"></output></div>';
+  function update(){
+    const lost=Number($('lost').value), served=31-lost;
+    $('people').innerHTML=Array.from({length:38},(_,i)=>'<i class="'+(i<served?'served':i<31?'lost':'waiting')+'"></i>').join('');
+    $('balance').textContent=served+' helped · '+lost+' left · 7 waiting. '+
+      (lost>2?'Over the limit of 2.':'Within the limit of 2.')+' The line stays the same length.';
+  }
+  $('lost').oninput=update;
+  update();
+}
+function ideaLab(changed){
+  const steps=['Open another desk','The desk is slow','The times measure desk work'];
+  const facts=changed?
+    ['Hold the decision. Another desk might still share the same slow printer.',
+     'The desk time includes a printer wait. Measure each part separately.',
+     'This assumption failed. The clock kept running while the printer worked.']:
+    ['This decision depends on the cause of the wait. Check the claim below.',
+     'This claim depends on what the timer measured. Check the bottom layer.',
+     'Start here. When did the clock start and stop?'];
+  $('seats').innerHTML='<div class="lab"><b>Choose a claim to inspect</b><div id="ideas">'+
+    steps.map((s,i)=>'<button type="button" aria-pressed="false" data-step="'+i+'">'+s+'</button>').join('')+
+    '</div><div id="reason"></div></div>';
+  const buttons=[...$('ideas').children];
+  buttons.forEach((b,i)=>b.onclick=()=>{
+    buttons.forEach(el=>el.setAttribute('aria-pressed',el===b));
+    $('reason').textContent=facts[i];
+  });
+  buttons[changed?2:0].click();
+}
+function openLab(slug){
+  openSkill(skills.find(s=>s.slug===slug),true);
+}
 function openSkill(skill,practice=false){
   current=skill;
   updateUrl('skill',skill.slug);
@@ -216,7 +256,15 @@ function openSkill(skill,practice=false){
     '<details id="exercise"><summary>Practice case</summary><p>'+esc(skill.case)+'</p>'+
     '<div class="actions"><button class="outline" id="flip" aria-expanded="false">Change one fact</button></div><p id="change" hidden>'+esc(skill.change)+'</p>'+
     '<div id="seats" aria-live="polite"></div><label for="notes">What would you decide?</label><textarea id="notes" placeholder="Keep your answer here while you compare."></textarea>'+
-    '<details><summary>Check both answers</summary><p>'+esc(skill.answer)+'</p></details></details>');
+    '<details><summary>Check both answers</summary><p>'+esc(skill.answer)+'</p></details></details>'+
+    '<h3>Try another example</h3><div class="actions" id="more"></div>');
+  for(const item of skills.filter(s=>labs[s.slug] && s!==skill)){
+    const choice=document.createElement('button');
+    choice.className='outline';
+    choice.textContent=item.name;
+    choice.onclick=()=>openLab(item.slug);
+    $('more').append(choice);
+  }
   readLevel(level);
   document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>readLevel(Number(b.dataset.level)));
   $('simplify').onclick=()=>readLevel(Math.max(0,level-1));
@@ -231,11 +279,11 @@ function openSkill(skill,practice=false){
   };
   $('notes').value=notes.get(skill.slug)||'';
   $('notes').oninput=e=>notes.set(skill.slug,e.target.value);
-  if(skill.slug==='claim-tags')showCheckIns(false);
+  labs[skill.slug]?.(false);
   $('flip').onclick=()=>{
     const show=$('change').hidden;
     $('change').hidden=!show;
-    if(skill.slug==='claim-tags')showCheckIns(show);
+    labs[skill.slug]?.(show);
     $('flip').textContent=show?'Show original case':'Change one fact';
     $('flip').setAttribute('aria-expanded',show);
   };
