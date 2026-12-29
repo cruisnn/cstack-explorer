@@ -328,7 +328,6 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();$('search').focus();
   }
 });
-$('try').onclick=()=>openSkill(skills[0],true);
 $('guide').onclick=$('help').onclick=()=>{
   openPanel('Getting started','How to use a skill',
     '<p>A skill is a set of instructions you can take between AI assistants. Try one on a small decision first.</p>'+
@@ -361,3 +360,199 @@ applyBrand(Object.hasOwn(brands,preferred)?preferred:'cobalt');
 selectGroup(-1);
 const requested=skills.find(s=>s.slug===params.get('skill'));
 if(requested)openSkill(requested);
+// Each glyph has its own outline so the moving K can make room one beat at a time.
+const letters=[
+  [9,13,-5,'M103 27C93 8 78 3 57 3 22 3 2 30 2 67S24 130 60 130C85 130 106 115 106 98Q106 83 90 80C78 78 75 95 61 95Q41 95 41 66C41 44 50 37 61 37C76 37 77 52 91 48Q110 44 103 27Z'],
+  [116,11,3,'M98 28C90 9 69 3 51 3C22 3 5 18 5 41C5 82 65 74 65 90Q65 99 52 99C37 99 31 86 17 87Q1 89 3 104C6 120 29 130 51 130C82 130 103 114 103 89C103 48 43 57 43 41Q43 33 54 33C65 33 75 47 89 43Q101 40 98 28Z'],
+  [221,32,-5,'M16 26V15Q16 1 33 1Q51 1 51 15V26H64Q77 26 77 41Q77 55 63 55H51V71Q51 82 64 80Q77 77 78 90C80 101 68 109 49 109Q16 109 16 74V55H12Q2 55 2 41Q2 26 16 26Z'],
+  [303,47,3,'M67 10C56 -2 3 -1 3 49C3 97 49 105 68 86C76 101 101 93 101 79V20C101 3 80 -2 67 10ZM53 32C34 32 34 66 53 66C72 66 72 32 53 32Z'],
+  [409,48,-4,'M87 21Q75 2 50 2C22 2 3 22 3 50C3 79 24 96 51 96C73 96 91 82 89 69Q87 56 74 56C65 56 63 66 52 66Q38 66 38 49Q38 32 52 32C62 32 65 43 75 42Q94 40 87 21Z'],
+  [506,12,5,'M4 21Q4 3 24 3Q43 3 43 21V48L73 11Q85 -3 99 8Q115 20 104 34L76 64L105 98Q118 114 101 126Q86 136 72 120L43 82V111Q43 130 24 130Q4 130 4 111Z']
+];
+function lettering(){
+  const cuts=letters.map(([x,y,r,d],i)=>'<g transform="translate('+x+' '+y+') rotate('+r+' 48 60)"><g id="glyph'+i+'"><path d="'+d+'" fill="#131237" stroke="#131237" stroke-width="12" transform="translate(0 9)"/>'+
+    '<path d="'+d+'" fill="'+(i>1&&i<5?'#ed792e':'#9f9cec')+'" stroke="#131237" stroke-width="7" transform="translate(0 6)"/>'+
+    '<path d="'+d+'" fill="url(#'+(i>1&&i<5?'honey':'milk')+')" stroke="#131237" stroke-width="5"/>'+
+    '<path d="'+d+'" transform="translate(0 2)" stroke="#fff" stroke-opacity=".52" stroke-width="3" fill="none" stroke-dasharray="12 5 3 800"/></g></g>').join('');
+  $('replay').innerHTML='<svg viewBox="-8 -4 646 177" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd"><defs>'+gradient('milk',['#fffef4','#fffce5','#dddafa'],true)+gradient('honey',['#fff193','#ffcf53','#ffac4c'],true)+'</defs><g id="word">'+cuts+'</g></svg>';
+}
+const friends=[
+  ['Pip','Check a claim','claim-tags','Pip here. Can we prove it?','Two screens show six check-ins each. How many people actually checked in?','#ff9396','#fb516c'],
+  ['Tink','Find a bug','clue-flip','Tink here. I found a clue!','Move one detail between two files. Does the same bug move with it?','#7bf7f4','#20bfcf'],
+  ['Mochi','Test an idea','epiphany-stack','Mochi here. What if we’re wrong?','A desk looks slow. Check the timer before you hire another person.','#d9b5ff','#9864ee'],
+  ['Sunny','Compare ideas','the-arena','Sunny here. Which idea wins?','Two methods face the same test. One skips a round. How should we score it?','#ffe686','#ffa83c']
+];
+function sparkle(x,y,s,color){
+  return '<path transform="translate('+x+' '+y+') scale('+s+')" fill="'+color+'" d="M0-12Q2-1 10 0Q1 2 0 12Q-2 1-10 0Q-1-2 0-12Z"/>';
+}
+function skyArt(){
+  let stars='';
+  for(let i=1;i<=128;i++){
+    const x=(i*157)%1280,y=(i*i*71+i*17)%537;
+    if(x>383&&x<897&&y>60&&y<514)continue;
+    stars+=i%9===0?sparkle(x,y,(i%7+5)/10,['#69ede9','#ffdd83','#c1abff'][i%5%3]):
+      '<circle cx="'+x+'" cy="'+y+'" r="'+(i%4*.45+.7)+'" fill="#dfd8ff" opacity="'+(.25+i%7*.1)+'"/>';
+  }
+  $('night').innerHTML=stars+'<g fill="none" stroke="#a69dfd" stroke-width="2" stroke-linecap="round" opacity=".5"><path d="M34 343Q-37 262 108 261T301 154M968 380C1300 324 1136 184 1270 161M364 72Q403 36 452 48M996 74Q1088 21 1122 73" stroke-dasharray="3 10"/><path d="M326 58l40-18m-27 28 19-7M889 39l58 17m-29 0 15 5"/></g>';
+}
+function pal(i){
+  const [, , , , ,bright,deep]=friends[i];
+  const id='shell'+i, fill='url(#'+id+')';
+  const shell=[
+    'M27 105C27 56 70 35 120 39C179 43 207 78 196 126C190 157 159 178 121 178L83 198Q74 201 79 171Q24 158 27 105Z',
+    'M30 105Q30 56 90 56H133Q194 56 194 109V139Q193 177 143 180H82Q30 178 30 138Z',
+    'M37 83L44 34Q46 18 60 27L92 53Q111 49 135 54L169 26Q181 17 185 34L191 83Q209 104 201 137Q192 178 117 182Q37 181 26 137Q18 106 37 83Z',
+    'M62 79C24 6 69 -2 92 64Q109 59 130 64C140 4 178 -7 172 34L162 78Q201 92 194 139Q187 182 110 182Q38 182 30 139Q22 100 62 79Z'
+  ][i];
+  const extras=[
+    '<path d="M52 72Q70 52 103 53" stroke="#ffebe0" stroke-width="8" fill="none"/><circle cx="43" cy="86" r="4" fill="white" stroke="none"/>',
+    '<path d="M114 51V43M78 68H99" stroke="#d4ffff" stroke-width="7"/><path d="M104 186l5 16 8-16" fill="#fff098"/>',
+    '<path d="M52 64l4-23 19 18M150 59l23-18 3 25" fill="#ffb7bd" stroke="none"/><path d="M82 69q23-9 50-2" fill="none" stroke="#f6dfff" stroke-width="6"/>',
+    '<path d="M75 67Q59 38 64 32M145 62L156 30" stroke="#ff9a64" stroke-width="10"/><path d="M65 90q15-13 38-13" stroke="#fff4ad" fill="none" stroke-width="7"/>'
+  ][i];
+  const behind=[
+    '<path d="M42 136Q3 133 17 161Q25 173 47 152M178 146Q212 165 211 136Q209 118 187 124" fill="'+fill+'"/>',
+    '<path d="M111 60L128 28" stroke-width="8"/><circle cx="129" cy="25" r="12" fill="#ffdf63"/><rect x="14" y="92" width="28" height="49" rx="12" fill="'+fill+'"/><rect x="181" y="92" width="28" height="49" rx="12" fill="'+fill+'"/><path d="M69 173Q82 213 94 176M125 176Q141 210 152 170" fill="'+fill+'"/>',
+    '<path d="M169 155C224 190 228 88 202 112" stroke-width="19" fill="none"/><path d="M169 155C224 190 228 88 202 112" stroke-width="10" stroke="'+deep+'" fill="none"/>',
+    '<ellipse cx="77" cy="178" rx="15" ry="13" fill="'+fill+'"/><ellipse cx="146" cy="178" rx="15" ry="13" fill="'+fill+'"/>'
+  ][i];
+  const bot=i===1||i===2;
+  const ink=bot?(i===1?'#74ffff':'#fff3fc'):'#24183e';
+  const eyes=[-1,1].map((dir)=>{
+    const x=112+dir*(bot?34:32), y=i===3?124:114;
+    return '<g class="eyes"><ellipse cx="'+x+'" cy="'+y+'" rx="'+(bot?9:8)+'" ry="14" fill="'+ink+'"/><circle cx="'+(x-2)+'" cy="'+(y-6)+'" r="3" fill="white"/></g>'+
+      '<path class="happy" d="M'+(x-11)+' '+(y+2)+'q11-19 22 0" stroke="'+ink+'" stroke-width="7" fill="none"/>'+
+      '<ellipse cx="'+(x+dir*14)+'" cy="'+(y+19)+'" rx="11" ry="5.5" opacity=".85" fill="'+(i===0?'#dc3959':'#ff869c')+'"/>';
+  }).join('');
+  const mouth=['M100 131q12 16 24 0','M104 132q8 10 16 0','M100 131q6 10 12 0q6 10 12 0','M100 141q12 19 24 0Z'][i];
+  const hand=i===0?'':'<g class="paws" fill="'+fill+'"><path d="M40 132Q25 111 15 129Q6 148 32 162Q54 166 51 149Z"/><path d="M182 132Q193 105 205 116Q222 129 202 154Q182 168 176 148Z"/></g>';
+  const gear=[
+    '<g fill="none" stroke="#2a1b43" stroke-width="6"><circle cx="80" cy="115" r="25"/><circle cx="144" cy="115" r="25"/><path d="M105 112q7-6 14 0M55 111l-14-6M169 111l14-6"/></g>',
+    '<path fill="#ffe568" d="M127 32L109 30 142 -9 136 12 154 12 118 49Z"/><path d="M60 107l19-12m-15 20 12-8" stroke="white" stroke-width="3"/>',
+    '<path fill="#ffcf47" d="M84 69L71 29 98 42 114 14 130 42 155 29 143 69Z"/><path d="M105 52l9-13 9 13-9 12Z" fill="#fe7799" stroke-width="3"/>',
+    '<path d="M38 98Q114 67 186 100L179 81Q111 47 44 79Z" fill="#ff7166"/><path d="M108 81L94 79 123 48 117 66 130 66 102 98Z" fill="#fff18f" stroke-width="4"/>'
+  ][i];
+  return '<svg class="buddy" viewBox="0 0 224 222" aria-hidden="true"><defs>'+gradient(id,['#fff7e7',bright,bright,deep],true)+'</defs>'+
+    '<g class="boost">'+sparkle(20,49,1.7,'#ffef83')+sparkle(193,26,1.1,'#fff')+'<path fill="#ffd861" stroke="#fff5ab" stroke-width="4" d="M16 161L-5 106L22 120L6 45L56 79L50 9L103 52L130 -12L149 57L210 18L192 85L232 60L218 150L173 184H48Z"/></g>'+
+    '<g stroke="#161337" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">'+behind+'<path d="'+shell+'" fill="'+fill+'"/>'+extras+
+    (bot?'<rect x="48" y="82" width="128" height="73" rx="32" fill="#191932" stroke="#141333" stroke-width="4"/><path d="M63 99q5-9 24-9h34" fill="none" stroke="#41446c" stroke-width="4"/>':'')+
+    '<g stroke="none">'+eyes+'<path d="'+mouth+'" stroke="'+ink+'" stroke-width="5" fill="'+(i===3?'#ef6d75':'none')+'"/></g>'+hand+
+    '<g class="badge">'+gear+'</g></g></svg>';
+}
+lettering();
+skyArt();
+const cast=friends.map(([name,task],i)=>{
+  const button=document.createElement('button');
+  button.className='pal pal'+i;
+  button.setAttribute('aria-label',name+' · '+task);
+  button.innerHTML=pal(i)+'<span class="job">'+task+'</span>';
+  button.onclick=()=>introduce(i===chosen?-1:i);
+  $('crew').append(button);
+  return button;
+});
+const welcome=[$('ask').textContent,$('reply').textContent];
+let chosen=-1;
+function introduce(i){
+  chosen=i;
+  $('sky').classList.toggle('charged',i===4);
+  $('power').setAttribute('aria-pressed',i===4);
+  $('charge').textContent=i===4?'Power down':'Power up';
+  cast.forEach((button,j)=>button.setAttribute('aria-pressed',i===j));
+  const [question,answer]=i===-1?welcome:i===4?
+    ['Can a shortcut beat the original?','The crew found a faster way to work. Did they keep every result that mattered?']:
+    friends[i].slice(3,5);
+  $('ask').textContent=question;
+  $('reply').textContent=answer;
+  $('caseName').textContent=i===-1?'Try a case':i===4?'Test the shortcut':'Try '+friends[i][0]+'’s case';
+  if(i===4)perform(true);
+  else {
+    stopShow();
+    if(i>=0)bounce(i);
+  }
+}
+$('power').onclick=()=>introduce(chosen===4?-1:4);
+$('try').onclick=()=>openLab(chosen===4?'super-saiyan':chosen<0?'claim-tags':friends[chosen][2]);
+function showStack(on){
+  $('stack').hidden=!on;
+  $('view').setAttribute('aria-expanded',on);
+  $('viewName').textContent=on?'Hide stack':'3D stack';
+  const target=on?$('stack'):$('view');
+  if(on)target.tabIndex=-1;
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:on?'center':'start'});
+}
+$('view').onclick=()=>showStack($('stack').hidden);
+$('backToCrew').onclick=()=>showStack(false);
+const playing=new Set();
+function animate(el,frames,duration,delay=0){
+  if(motion.matches)return;
+  const animation=el.animate(frames,{duration,delay,fill:'backwards',easing:'linear'});
+  playing.add(animation);
+  animation.onfinish=animation.oncancel=()=>playing.delete(animation);
+}
+function bounce(i,delay=0){
+  animate(cast[i].querySelector('svg'),[
+    {transform:'translateY(0) rotate(0)'},{transform:'translateY(4%) scale(1.07,.89)',offset:.15},
+    {transform:'translateY(-16%) rotate('+ (i<2?-12:12)+'deg) scale(.96,1.06)',offset:.46},
+    {transform:'translateY(2%) rotate(3deg) scale(1.04,.97)',offset:.81},
+    {transform:'none'}],560,delay);
+}
+function stopShow(){for(const anim of playing)anim.cancel();playing.clear()}
+// Measure the real cast positions once. On phones the four pals sit in one row.
+const spark=document.createElement('span');
+spark.id='spark';
+spark.innerHTML='<svg viewBox="-12 -14 24 28" aria-hidden="true">'+sparkle(0,0,1,'#fff8a8')+'</svg>';
+$('sky').append(spark);
+function passStar(){
+  const bounds=$('sky').getBoundingClientRect();
+  const anchors=cast.map(el=>{
+    const box=el.querySelector('svg').getBoundingClientRect();
+    return [box.left-bounds.left+box.width/2,box.top-bounds.top+box.height*.28];
+  });
+  const frames=[];
+  for(let j=0;j<3;j++){
+    const [x,y]=anchors[j], [u,v]=anchors[j+1];
+    for(let k=0;k<=16;k++){
+      const p=k/16;
+      const lift=Math.min(y,v)-20;
+      const arc=(j===1&&bounds.width>740)?lift:Math.min(68,lift);
+      const tx=x+(u-x)*p, ty=y+(v-y)*p-4*p*(1-p)*arc;
+      frames.push({transform:'translate('+tx+'px,'+ty+'px) rotate('+(j+p)*180+'deg)',opacity:1});
+    }
+  }
+  animate(spark,frames,1260,110);
+}
+function perform(boost=false){
+  stopShow();
+  if(motion.matches)return;
+  const beats=[0,.18,.32,.38,.47,.53,.62,.69,1];
+  const positions=[-285,-285,-195,-203,-91,-97,7,0,0];
+  for(const [el,mult] of [[$('word'),-.5],[$('glyph5'),1]]){
+    animate(el,positions.map((n,j)=>({offset:beats[j],transform:'translateX('+n*mult+'px)'})),1800);
+  }
+  for(let j=0;j<3;j++){
+    animate($('glyph'+(j+2)),[
+      {transform:'translateY(18px) scale(.1)',opacity:0},
+      {transform:'translateY(-5px) scale(1.08)',opacity:1,offset:.73},
+      {transform:'none',opacity:1}],300,350+270*j);
+  }
+  const cue=boost?[0,420,840,1260]:[340,620,890,1140];
+  cue.forEach((time,i)=>{
+    bounce(i,time);
+    if(boost)cast[i].querySelectorAll('.boost,.badge').forEach(part=>{
+      animate(part,[{opacity:0,scale:0.3},{opacity:1,scale:1.16,offset:.72},{opacity:1,scale:1}],320,time+100);
+    });
+  });
+  animate($('glyph5'),[{rotate:'0deg'},{rotate:'12deg'},{rotate:'-4deg'},{rotate:'0deg'}],430,1070);
+  if(boost){
+    passStar();
+    animate($('night'),[{transform:'scale(.8)',opacity:.35},{transform:'scale(1.12)',opacity:1},{transform:'none'}],1200);
+  }
+}
+$('again').onclick=$('replay').onclick=()=>perform();
+motion.addEventListener('change',()=>{if(motion.matches)stopShow()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopShow()});
+new IntersectionObserver(entries=>{
+  if(!entries[0].isIntersecting)stopShow();
+}).observe($('sky'));
+if(!requested&&location.hash!=='#library')perform();

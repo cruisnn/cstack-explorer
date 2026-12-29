@@ -13,19 +13,35 @@
 </head>
 <body>
 <a class="skip" href="#library">Skip to skills</a>
+<main>
+<div class="sky" id="sky">
 <header><div class="wrap nav">
 <a class="logo" href="./" aria-label="CStacK home"><span id="symbol"></span>CStacK</a>
-<nav><a href="#library">Skill library</a><button id="guide">How to use</button></nav>
-<button class="outline" id="studio"><span class="swatch"></span><span>Brand studio</span></button>
+<nav><a href="#library">Skill library</a><button id="guide">How to use</button>
+<button id="view" aria-controls="stack" aria-expanded="false"><span data-icon="layers"></span><span id="viewName">3D stack</span></button></nav>
+<button class="outline" id="studio" aria-label="Brand studio"><span class="swatch"></span><span>Brand studio</span></button>
 </div></header>
-<main>
-<section class="hero wrap" aria-labelledby="headline">
+<section class="hero wrap" aria-label="CStacK skill playground">
+<svg class="night" id="night" aria-hidden="true" viewBox="0 0 1280 560" preserveAspectRatio="xMidYMid slice"></svg>
+<div id="crew"></div>
 <div class="intro">
-<div class="eyebrow"><span class="signal"></span> Portable AI skills</div>
-<h1 id="headline">Switch AIs.<br><em>Keep your rules.</em></h1>
-<p>Give your next AI the same instructions you trust today. Pick a skill, try it on an example, then copy it into any chat.</p>
-<div class="actions"><a class="solid" href="#library"><span data-icon="grid"></span>Explore 31 skills</a><button class="outline" id="try"><span data-icon="play"></span>Try a case</button></div>
+<h1 id="headline" aria-label="CStacK"><button id="replay" aria-label="Replay the CStacK lettering" title="Replay the lettering"></button></h1>
+<div class="message" aria-live="polite" aria-atomic="true">
+<h2 id="ask">What should your AI do better?</h2>
+<p id="reply">Pick a little helper or try one of 31 skills you can copy into your next chat.</p>
 </div>
+<div class="actions"><a class="solid" href="#library"><span data-icon="grid"></span>Explore skills</a><button class="outline" id="try"><span data-icon="play"></span><span id="caseName">Try a case</span></button></div>
+<div class="tricks"><button id="again"><span data-icon="reset"></span>Replay logo</button><button id="power" aria-pressed="false"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M11 1 3 12h6l-1 7 9-12h-6l2-6z"/></svg><span id="charge">Power up</span></button></div>
+</div>
+</section>
+<svg class="clouds" aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none">
+<path fill="#9683e3" opacity=".23" d="M0 0q82 0 98 63 70-40 120 28 50-27 91 8L1100 101Q1178 47 1237 79Q1260 26 1322 47Q1371-5 1440 5V120H0Z"/>
+<path fill="#b7a4fa" opacity=".53" d="M0 37Q60 40 75 86Q125 48 190 91Q273 60 326 110H1105Q1180 63 1227 101Q1265 44 1335 72Q1379 24 1440 30V120H0Z"/>
+<path fill="var(--surface)" d="M0 63Q50 56 88 97Q173 62 208 107Q243 82 300 104Q350 88 410 111Q515 98 566 111Q670 98 738 111Q794 97 911 111Q974 96 1040 110Q1111 80 1166 104Q1207 80 1252 100Q1300 56 1356 93Q1394 57 1440 60V120H0Z"/>
+</svg>
+</div>
+<section class="stack-view" id="stack" hidden>
+<div class="wrap stack-wrap"><div><h2>Explore the stack</h2><p>Turn the stack and pick a layer to see its skills.</p><button class="link" id="backToCrew">Back to the crew</button></div>
 <div class="stage">
 <div class="dots"></div>
 <svg id="model" viewBox="0 0 600 490" role="group" aria-label="Five skill groups. Drag to turn the stack or choose a layer." xmlns="http://www.w3.org/2000/svg"></svg>
@@ -33,6 +49,7 @@
 <button id="expand" aria-pressed="false" title="Spread the layers"><span data-icon="layers"></span><span id="spreadLabel">Expand</span></button>
 <span class="hint"><span data-icon="move"></span>Drag to rotate</span>
 <button id="reset" aria-label="Reset view" title="Reset view"><span data-icon="reset"></span></button>
+</div>
 </div>
 </div>
 </section>

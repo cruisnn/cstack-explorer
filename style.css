@@ -138,3 +138,101 @@ em{letter-spacing:-.052em}
 #ideas{display:grid;gap:13px;perspective:600px;padding:18px 0 22px}
 #ideas button{width:min(94%,340px);margin:auto;background:var(--surface);border:1px solid var(--line);padding:10px 4px;border-radius:8px;transform:rotateX(24deg) rotateZ(-3deg);box-shadow:0 5px var(--line),0 9px 12px #142a551e;transition:transform .18s}
 #ideas button[aria-pressed=true]{background:var(--accent);color:var(--on);transform:translateZ(18px) rotateX(18deg) rotateZ(-3deg)}
+/* The night stage and the reading surface share controls, but have different light levels. */
+:root{--cream:#fff8de;--gold:#ffda63;--night:#171948;--halo:#42337b;--round:"Trebuchet MS","Segoe UI",Arial,sans-serif}
+:root[data-brand=ember]{--night:#351936;--halo:#8e3c45;--gold:#ffbf62}
+:root[data-brand=orbit]{--night:#041828;--halo:#124358;--gold:#7bf7e1}
+:root[data-brand=grove]{--night:#102e30;--halo:#255551;--gold:#f7e47f}
+:root[data-brand=pixel]{--night:#21123e;--halo:#522488;--gold:#f9a7ff}
+:root[data-brand=cobalt]{--r:20px;--display:var(--round);--accent:#5038b1!important;--ink:#211b48!important;--paper:#f6f4ff!important;--surface:#fffcf5!important;--line:#ded9ed!important}
+.sky{overflow:hidden;position:relative;background:radial-gradient(ellipse at 51% 66%,var(--halo),transparent 73%),var(--night);color:var(--cream);font-family:var(--round);isolation:isolate}
+.sky header{position:relative;z-index:3;border:0}
+.sky .nav{height:78px;gap:30px}
+.sky .logo{letter-spacing:-.05em;font-size:1.6rem}
+.sky .logo svg{color:var(--gold);width:35px}
+.sky nav{gap:30px}
+.sky nav :hover,.tricks button:hover{color:var(--gold)}
+#view,.tricks,.tricks button{display:flex;align-items:center;gap:7px}
+#view .icon{color:var(--gold)}
+.sky #studio,.sky .outline{color:#fffcf3;background:#ffffff0e;border:1.5px solid #e2dbff50;border-radius:32px;box-shadow:none}
+.sky #studio:hover,.sky .outline:hover{border-color:var(--cream)}
+.sky :focus-visible{outline-color:var(--gold)}
+.sky .hero{display:block;position:relative;max-width:1320px;width:min(95%,1320px);min-height:0;padding:clamp(32px,3.8vw,68px) 0 clamp(68px,6.5vw,98px)}
+.night{position:absolute;left:50%;margin-left:-50vw;top:-78px;width:100vw;height:calc(100% + 90px);pointer-events:none;z-index:-1}
+.clouds{position:absolute;bottom:-2px;left:0;width:100%;height:clamp(56px,8vw,118px);pointer-events:none;z-index:-1}
+.sky .intro{text-align:center;width:52%;margin:auto;padding:0}
+.sky h1{font-size:1rem;line-height:0;margin:0 auto 24px;width:95%}
+#replay{display:block;width:100%;line-height:0;filter:drop-shadow(0 10px 14px #1009384d)}
+#replay svg{width:100%;overflow:visible}
+#replay g[id^=glyph]{transform-box:fill-box;transform-origin:center}
+.message h2{font:800 clamp(1.5rem,2.42vw,2.1rem)/1.2 var(--round);letter-spacing:-.045em}
+.sky .intro p{font-size:clamp(1rem,1.38vw,1.17rem);max-width:452px;margin:10px auto 0;color:#e4dffa;line-height:1.5;text-wrap:balance}
+.sky .intro .actions{margin-top:25px;justify-content:center;gap:14px}
+.sky .solid{background:var(--gold);border-radius:42px;color:#211939;box-shadow:0 4px #d68736,0 8px 0 #100c3a7d}
+.sky .actions>*{font:700 1rem var(--round);padding:0 22px;min-height:50px}
+.sky .actions .solid:hover{transform:translateY(-2px)}
+.sky .actions .solid:active{transform:translateY(3px);box-shadow:0 1px #dd8b3a}
+.tricks{justify-content:center;gap:20px;margin:18px auto 0}
+.tricks button{min-height:44px;color:#d8d3f3;font-size:.91rem}
+.tricks .icon{width:16px}
+#power .icon,#power[aria-pressed=true]{color:var(--gold)}
+.pal{position:absolute;display:flex;align-items:center;flex-direction:column;justify-content:center;width:15.7%;z-index:2;outline-offset:3px;border-radius:38%;-webkit-tap-highlight-color:transparent}
+.pal0{top:4%;left:7%;--angle:-10deg}
+.pal1{top:47%;left:1%;--angle:10deg}
+.pal2{top:6%;right:6%;--angle:11deg}
+.pal3{top:48%;right:1%;--angle:-9deg}
+.buddy{width:100%;overflow:visible;rotate:var(--angle);transition:rotate .22s,scale .22s;filter:drop-shadow(0 12px 10px #08092555)}
+.buddy .eyes,.buddy .happy,.boost,.badge{transform-box:fill-box;transform-origin:center;transition:opacity .15s,transform .3s}
+.happy,.boost,.badge{opacity:0}
+.boost,.badge{transform:scale(.4)}
+.pal:is(:hover,:focus-visible,[aria-pressed=true]) .buddy{rotate:0deg;scale:1.09}
+.pal:is(:hover,:focus-visible,[aria-pressed=true]) .eyes{opacity:0}
+.pal:is(:hover,:focus-visible,[aria-pressed=true]) .happy{opacity:1}
+.charged .boost,.charged .badge{opacity:1;transform:scale(1)}
+.charged .buddy{filter:drop-shadow(0 0 19px #ffe68c99)}
+.charged .night{filter:drop-shadow(0 0 6px #fff684)}
+.job{display:block;line-height:1.15;font-weight:700;font-size:clamp(.83rem,1.08vw,.98rem);color:var(--cream);padding:7px 12px 8px;border-radius:22px;background:#14122f8f;white-space:nowrap;border:1px solid #c7beff46;position:relative;margin-top:-4%}
+.pal:is(:hover,:focus-visible,[aria-pressed=true]) .job{color:#191639;background:var(--gold);border-color:#27204f}
+.stack-wrap{display:grid;grid-template-columns:1fr minmax(340px,54%);align-items:center;padding:20px 0 34px}
+.stack-wrap p{margin:16px 0}
+.stack-view[hidden]{display:none}
+#library{border:none;padding-top:32px}
+#library h2{letter-spacing:-.048em}
+.skill{background:var(--paper);border-color:var(--line);box-shadow:0 3px var(--line)}
+.skill .glyph{border-radius:40%;transform:rotate(-6deg)}
+.skill:nth-child(4n+1) .glyph{background:#ffd7df;color:#892542}
+.skill:nth-child(4n+2) .glyph{background:#bbf2ed;color:#006069}
+.skill:nth-child(4n+3) .glyph{background:#e5d5ff;color:#4d288f}
+.skill:nth-child(4n) .glyph{background:#ffe8ad;color:#774400}
+@media(max-width:1040px) and (min-width:741px){
+ .sky .hero{padding-top:38px;padding-bottom:64px}.sky .nav{height:68px}
+ .pal{width:18%}.pal0{left:4%}.pal2{right:4%}.pal1,.pal3{top:48%}
+ .sky .intro .actions{gap:9px}.sky .actions>*{padding:0 14px;font-size:.92rem}
+ .sky nav,.sky .nav{gap:22px}.job{padding:7px 10px}
+}
+@media(max-width:740px){
+ .sky .nav{height:64px;gap:13px;width:92%}.sky .logo{font-size:1.26rem}
+ .sky .logo svg{width:28px;height:28px}.sky nav{gap:15px}.sky nav button{font-size:.85rem;white-space:nowrap}
+ .sky #studio{width:40px;height:40px;padding:0;min-height:40px;flex:none}.sky #studio span:last-child{display:none}
+ .sky #studio .swatch{display:inline-block;width:19px;height:19px}
+ .sky .hero{width:96%;max-width:540px;display:flex;flex-direction:column;align-items:center;padding:18px 0 46px}
+ .sky .intro{display:contents}
+ .sky h1{width:min(85%,385px);margin:0 auto 10px;order:-2}
+ #crew{order:-1;display:grid;grid-template-columns:repeat(4,1fr);width:100%;margin:0 auto 22px}
+ .pal{position:relative;inset:auto;width:100%;min-width:0;justify-content:flex-start}
+ .buddy{width:93%}.job{font-size:.76rem;background:none;border:0;white-space:normal;padding:5px;line-height:1.18;max-width:84px;text-wrap:balance;margin-top:0}
+ .message{width:94%}.message h2{font-size:clamp(1.2rem,6vw,1.6rem)}
+ .sky .intro p{margin-top:8px;font-size:1rem;max-width:376px}
+ .sky .intro .actions{margin-top:20px;gap:10px}.sky .actions>*{padding:0 14px;font-size:.91rem;gap:7px;min-height:46px}
+ .tricks{margin-top:13px}.tricks button{font-size:.85rem}
+ .stack-wrap{display:block;text-align:center;padding-top:32px}.stack-wrap p{margin:8px auto}
+ .stack-wrap .stage{margin-top:0}.sky .night{top:-64px;height:calc(100% + 64px)}
+}
+@media(max-width:380px){
+ .sky .logo{font-size:1rem}.sky .nav,.sky nav{gap:9px}#view svg{display:none}
+ .sky nav button{font-size:.82rem}.sky .actions>*{font-size:.85rem;padding:0 11px}
+ .sky .actions .icon{display:none}.sky .intro p{font-size:.96rem}
+}
+#spark{pointer-events:none;position:absolute;top:-19px;left:-16px;width:32px;opacity:0;filter:drop-shadow(0 0 8px #ffc928);z-index:3}
+.sky .night{mask-image:linear-gradient(transparent,#000 18%)}
+@media(min-width:741px){.sky .hero{min-height:min(610px,44vw)}}
