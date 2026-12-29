@@ -4,13 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CStacK — Portable AI skills</title>
-<meta name="description" content="Explore 31 portable AI skills. Run a neighbourhood cinema and see how each skill works. Change an input, watch the result and read the full instructions.">
+<meta name="description" content="Explore 31 portable AI skills in five lanes. Read each one in plain English, then copy the full instructions into your AI chat.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<link rel="stylesheet" href="style.css?v=cinema">
+<link rel="stylesheet" href="style.css?v=library">
 <script defer src="skills.js"></script>
-<script defer src="cinema.js?v=cinema"></script>
-<script defer src="app.js?v=cinema"></script>
+<script defer src="app.js?v=library"></script>
 </head>
 <body>
 <a class="skip" href="#library">Skip to skills</a>
@@ -21,13 +20,13 @@
 </nav>
 <button class="outline" id="studio" aria-label="Brand studio"><span class="swatch"></span><span>Brand studio</span></button>
 </div></header>
-<section class="hero wrap" aria-label="CStacK skill playground">
+<section class="hero wrap" aria-label="CStacK skill lanes">
 <svg class="night" id="night" aria-hidden="true" viewBox="0 0 1280 560" preserveAspectRatio="xMidYMid slice"></svg>
 <div class="intro">
 <h1 id="headline" aria-label="CStacK"><button id="replay" aria-label="Replay the CStacK lettering" title="Replay the lettering"></button></h1>
-<div id="crew" role="group" aria-label="Filter skills by category"></div>
-<p class="cue" id="cue">Pick a character to see a skill in action.</p>
-<div class="tricks"><button id="again"><span data-icon="reset"></span>Replay logo</button><button id="power" aria-pressed="false"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M11 1 3 12h6l-1 7 9-12h-6l2-6z"/></svg><span id="charge">Power up</span></button></div>
+<div id="crew" role="group" aria-label="Filter skills by lane"></div>
+<p class="cue" id="cue">Pick a lane to jump to its skills.</p>
+<div class="tricks"><button id="again"><span data-icon="reset"></span>Replay logo</button></div>
 </div>
 </section>
 <svg class="clouds" aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none">
@@ -36,42 +35,11 @@
 <path fill="var(--surface)" d="M0 63Q50 56 88 97Q173 62 208 107Q243 82 300 104Q350 88 410 111Q515 98 566 111Q670 98 738 111Q794 97 911 111Q974 96 1040 110Q1111 80 1166 104Q1207 80 1252 100Q1300 56 1356 93Q1394 57 1440 60V120H0Z"/>
 </svg>
 </div>
-<section id="workshop" tabindex="-1" aria-labelledby="skillTitle">
-<div class="wrap">
-<div class="lesson">
-  <div class="lesson-title">
-    <span id="topic" class="eyebrow"></span>
-    <h2 id="skillTitle"></h2>
-    <p id="purpose"></p>
-  </div>
-  <div class="cinema">
-    <div class="marquee"><span>Moonlight Cinema</span><small>Simulation</small></div>
-    <h3 id="sceneTitle"></h3>
-    <div id="scene"></div>
-    <div id="tools"></div>
-  </div>
-  <div class="response"><div id="helper" aria-hidden="true"></div><p id="effect" role="status"></p></div>
-</div>
-<div class="lesson-nav">
-  <button id="previous">Previous skill</button>
-  <a href="#library" id="browse">Skill library</a>
-  <button id="next">Next skill</button>
-</div>
-<details id="manual">
-  <summary>How it works &amp; full instructions</summary>
-  <div class="levels"><button data-level="0">In one line</button><button data-level="1">Plain English</button><button data-level="2">Full instructions</button></div>
-  <div id="explanation"></div>
-  <button class="link" id="simplify">Unslop</button>
-  <button class="solid" id="copy">Copy full skill</button>
-  <div id="feedback" role="status"></div>
-</details>
-</div>
-</section>
 <section id="library" tabindex="-1"><div class="wrap">
 <div class="bar"><h2>Skill library <sup id="count">31</sup></h2>
 <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Find a skill or a problem" aria-label="Find a skill or a problem"><kbd>/</kbd></label>
 </div>
-<div id="filters" class="filters" aria-label="Skill groups" role="group"></div>
+<div class="picker"><div id="filters" class="filters" aria-label="Skill lanes" role="group"></div><p id="legend"></p></div>
 <div id="cards"></div>
 <p id="none" hidden>No skills match that search. <button class="link" id="clear">Show all skills</button></p>
 </div></section>
@@ -79,7 +47,22 @@
 <footer><div class="wrap"><b>CStacK</b><button id="credits">Licence & credits</button><button id="help">How to use</button></div></footer>
 <dialog id="modal" aria-labelledby="heading">
 <div class="top"><span class="eyebrow" id="context"></span><button id="close" aria-label="Close"><span data-icon="close"></span></button></div>
-<div class="body"><h2 id="heading"></h2><div id="detail"></div></div>
+<div class="body">
+<h2 id="heading"></h2>
+<div id="detail"></div>
+<div id="reader">
+<p id="blurb"></p>
+<div class="levels" role="group" aria-label="Reading level"><button data-level="0">In one line</button><button data-level="1">Plain English</button><button data-level="2">Full instructions</button></div>
+<div id="explanation"></div>
+<button class="link" id="simplify">Unslop</button>
+</div>
+</div>
+<div class="foot" id="foot">
+<div id="feedback" role="status"></div>
+<button id="previous">Previous skill</button>
+<button class="solid" id="copy">Copy full skill</button>
+<button id="next">Next skill</button>
+</div>
 </dialog>
 <div id="notice" role="status"></div>
 </body>

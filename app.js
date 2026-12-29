@@ -1,15 +1,49 @@
 'use strict';
 const $ = id => document.getElementById(id);
-// The category order matches the portable skill catalogue.
-const categories = [
-  {label:'Evidence', art:2, example:'claim-tags'},
-  {label:'Communication', art:0, example:'skill-ladder'},
-  {label:'Decisions', art:3, example:'the-arena'},
-  {label:'Testing', art:1, example:'clue-flip'},
-  {label:'Delivery', art:4, example:'handoff'}
+// Display order. Each group number points at the unchanged catalogue in skills.js.
+const lanes = [
+  {group:3, label:'Testing', art:1, icon:'test'},
+  {group:0, label:'Evidence', art:2, icon:'tag'},
+  {group:1, label:'Communication', art:0, icon:'speech'},
+  {group:2, label:'Decisions', art:3, icon:'balance'},
+  {group:4, label:'Delivery', art:4, icon:'box'}
 ];
-const groups = categories.map(category=>category.label);
-const groupSizes = groups.map((_,i)=>skills.filter(s=>s.group===i).length);
+const laneOf = skill => lanes.find(lane=>lane.group===skill.group);
+// Two key skills per lane. They carry the gold star and lead their lane.
+const featured = new Set(['fix-not-sorry','diagnosing-bugs','claim-tags','cold-read','skill-ladder','change-the-call','super-saiyan','systems-intelligence','ship-it','handoff']);
+const blurbs = {
+  'fix-not-sorry':'Turns a past mistake into a check that catches it next time.',
+  'diagnosing-bugs':'Makes the failure repeat cleanly before anyone guesses at a fix.',
+  'clue-flip':'Moves the suspected cause both ways to see if the bug follows.',
+  'tell-them-apart':'Checks whether real users can still pick the right action without labels.',
+  'resize-midway':'Changes the screen mid-task to catch layouts and state that break.',
+  'find-my-mistake':'Tests whether one bad field can be fixed without starting over.',
+  'pause-and-prove':'Verifies that paused work actually stops and resumes cleanly.',
+  'claim-tags':'Separates what was actually checked from what was only assumed.',
+  'cold-read':'Tests what a work looks like to someone with zero backstory.',
+  'skill-drift':'Checks whether instructions or helper tools quietly changed underneath you.',
+  'stress-test-the-win':'Pushes a good-looking result to see if it holds up on fresh data.',
+  'match-by-id':'Reconciles two lists by stable IDs instead of trusting names.',
+  'trace-one-item':'Follows a single marked item end-to-end to find where things disappear.',
+  'split-rules-from-guesses':'Keeps strict checks in code and leaves open calls to the AI.',
+  'skill-ladder':'Introduces real technical terms in plain English while you work.',
+  'change-the-call':'Decides whether a new lesson belongs in a skill or stays a note.',
+  'voice-awareness':'Adjusts the reply to how you asked without dropping safety checks.',
+  'synonyms':'Maps your own everyday phrases to the right action reliably.',
+  'super-saiyan':'Picks the strongest path across your skills, tools, and budget.',
+  'systems-intelligence':'Checks whether a quick fix just pushed the bottleneck somewhere else.',
+  'debate-card':'Puts the strongest objection beside your plan before you commit.',
+  'the-arena':'Tests competing approaches on the same inputs with rules set upfront.',
+  'epiphany-stack':'Traces a new idea down to the first shaky assumption beneath it.',
+  'colab-gpu':'Measures whether offloading a batch to a remote GPU actually saves time.',
+  'the-barracks':'Ranks competing methods on equal tasks and leaves weak spots open.',
+  'leave-room':'Checks whether two heavy jobs fit together without starving the main one.',
+  'ship-it':'Finishes allowed work end-to-end and stops cleanly at locked boundaries.',
+  'handoff':'Packs what is verified and what is open so the next session starts clean.',
+  'handshake':'Verifies where a returning assistant can safely pick up without repeating work.',
+  'ship-the-checked-copy':'Confirms the exact bytes and config about to launch match what passed review.',
+  'scrub-before-send':'Strips hidden metadata, comments, and local paths before anything goes out.'
+};
 const brands = {
   cobalt:['Cobalt','Porcelain and electric blue','#f7f9fe','#101933','#4e5c74','#d8dfef','#ffffff','#2152ed','#ffffff','M30 2 55 15 44 21 30 14 14 23 14 38 30 47 45 39 55 45 30 59 3 44 3 17Z M20 26 31 20 49 29 39 35 31 31 20 37Z'],
   ember:['Ember','Industrial type and hot orange','#fff6ef','#28190f','#695142','#e7cdbb','#fffdfa','#bc3609','#ffffff','M4 11H55L49 22H16L10 31 17 40H54L48 51H4L0 32Z M23 26H44L39 35H18Z'],
@@ -42,14 +76,19 @@ const paths = {
 function icon(key) {
   return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[key]+'"/></svg>';
 }
+const starArt='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.4 7 1-5.1 4.9 1.2 7L12 17.8l-6.2 3.3 1.2-7L1.9 9.2l7-1z"/></svg>';
+const star='<span class="star" role="img" title="Key skill" aria-label="Key skill">'+starArt+'</span>';
+const countLabel=n=>n+(n===1?' skill':' skills');
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const params = new URLSearchParams(location.search);
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-let brand = 'cobalt', active = -1, level = 1;
+let brand = 'cobalt', level = 1;
+// The chosen lane's position in the table, or -1 for all, and the skills on show in reading order.
+let active = -1, visible = [];
 function updateUrl(key,value) {
   if (value) params.set(key,value); else params.delete(key);
   const q = params.toString();
-  history.replaceState(null,'',location.pathname+(q?'?'+q:'')+(key==='skill'?'':location.hash));
+  history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash);
 }
 function applyBrand(id) {
   brand = id;
@@ -63,14 +102,20 @@ const modal=$('modal');
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 let current=null;
 
-function openPanel(context,title,body) {
-  $('context').textContent=context;
+function showModal(context,title,isSkill){
+  $('context').innerHTML=context;
   $('heading').textContent=title;
-  $('detail').innerHTML=body;
+  $('detail').hidden=isSkill;
+  $('reader').hidden=$('foot').hidden=!isSkill;
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;
 }
+function openPanel(context,title,body) {
+  $('detail').innerHTML=body;
+  showModal(context,title,false);
+}
 $('close').onclick=()=>modal.close();
+modal.addEventListener('close',()=>{if(!modal.open)updateUrl('skill','')});
 
 modal.onclick=e=>{
   if(e.target!==modal)return;
@@ -83,71 +128,80 @@ function readLevel(index) {
   $('explanation').innerHTML=index===2?'<pre>'+esc(text)+'</pre>':'<p>'+esc(text)+'</p>';
   document.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.level)===index));
   $('simplify').hidden=index===0;
-  $('simplify').textContent=index===1?'Unslop again':'Unslop';
 }
-function openSkill(skill,scroll=true){
+function openSkill(skill){
   current=skill;
-  $('topic').textContent=groups[skill.group];
-  $('skillTitle').textContent=skill.name;
-  $('purpose').textContent=examples[skill.slug].purpose;
-  $('helper').innerHTML=pal(categories[skill.group].art,'guide');
-  $('manual').open=false;
+  $('blurb').textContent=blurbs[skill.slug];
   $('feedback').replaceChildren();
+  $('previous').disabled=$('next').disabled=visible.length<2;
   readLevel(1);
-  mountExample(skill.slug);
-  if(scroll){
-    updateUrl('skill',skill.slug);
-    $('workshop').focus({preventScroll:true});
-    $('workshop').scrollIntoView();
-  }
+  showModal(laneOf(skill).label+(featured.has(skill.slug)?star:''),skill.name,true);
+  updateUrl('skill',skill.slug);
 }
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>readLevel(Number(b.dataset.level)));
-$('simplify').onclick=()=>readLevel(Math.max(0,level-1));
-  $('copy').onclick=async()=>{
-    try{
-      await navigator.clipboard.writeText(current.source);
-      $('feedback').textContent='Copied. Paste into your AI chat and add your task.';
-    }catch{
-      $('feedback').innerHTML='<p>Select and copy these instructions.</p><textarea readonly aria-label="Full skill"></textarea>';
-      const box=$('feedback').querySelector('textarea');box.value=current.source;box.select();
-    }
-  };
+$('simplify').onclick=()=>{
+  readLevel(level-1);
+  if(level===0)document.querySelector('[data-level="0"]').focus();
+};
+$('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(current.source);
+    $('feedback').textContent='Copied. Paste into your AI chat and add your task.';
+  }catch{
+    $('feedback').innerHTML='<p>Select and copy these instructions.</p><textarea readonly aria-label="Full skill"></textarea>';
+    const box=$('feedback').querySelector('textarea');box.value=current.source;box.select();
+  }
+};
 function moveSkill(step){
-  const list=skills.filter(s=>active<0||s.group===active);
-  const index=list.indexOf(current);
-  openSkill(list[index===-1?0:(index+step+list.length)%list.length]);
+  openSkill(visible[(visible.indexOf(current)+step+visible.length)%visible.length]);
 }
 $('previous').onclick=()=>moveSkill(-1);
 $('next').onclick=()=>moveSkill(1);
+function card(skill){
+  const button=document.createElement('button');
+  button.className='skill';
+  button.dataset.slug=skill.slug;
+  button.innerHTML='<strong>'+esc(skill.name)+'</strong><span>'+esc(blurbs[skill.slug])+'</span>'+(featured.has(skill.slug)?star:'');
+  button.onclick=()=>openSkill(skill);
+  return button;
+}
+function laneSection(lane,list){
+  const section=document.createElement('section');
+  section.className='lane';
+  section.dataset.group=lane.group;
+  section.setAttribute('aria-labelledby','lane'+lane.group);
+  section.innerHTML='<div class="lane-head"><span class="glyph">'+icon(lane.icon)+'</span><h3 id="lane'+lane.group+'">'+lane.label+'</h3><span class="tally">'+countLabel(list.length)+'</span></div><div class="lane-grid"></div>';
+  section.lastChild.append(...list.map(card));
+  return section;
+}
 function renderList(){
   const q=$('search').value.trim().toLowerCase();
-  const list=skills.filter(s=>(active===-1||s.group===active)&&
-    [s.name,examples[s.slug].title,s.short,s.plain,s.question,s.slug,groups[s.group]].join(' ').toLowerCase().includes(q));
-  $('count').textContent=list.length;
-  $('none').hidden=!!list.length;
-  $('cards').replaceChildren(...list.map(skill=>{
-    const button=document.createElement('button');
-    button.className='skill';
-    button.dataset.group=skill.group;
-    button.innerHTML='<span class="row"><span class="glyph">'+icon('play')+'</span><span class="meta">'+groups[skill.group]+'</span></span><strong>'+esc(skill.name)+'</strong><span>'+esc(examples[skill.slug].title)+'</span>';
-    button.onclick=()=>openSkill(skill);
-    return button;
-  }));
+  const matches=(skill,lane)=>[skill.name,blurbs[skill.slug],skill.short,skill.plain,skill.question,skill.slug,lane.label]
+    .join(' ').toLowerCase().includes(q);
+  const shown=lanes.filter((_,i)=>active===-1||i===active).map(lane=>({lane,
+    list:skills.filter(s=>s.group===lane.group&&matches(s,lane))
+      .sort((a,b)=>featured.has(b.slug)-featured.has(a.slug))
+  })).filter(({list})=>list.length);
+  visible=shown.flatMap(({list})=>list);
+  $('count').textContent=visible.length;
+  $('none').hidden=!!visible.length;
+  $('cards').replaceChildren(...shown.map(({lane,list})=>laneSection(lane,list)));
 }
-function selectGroup(i){
+function selectLane(i){
   active=i;
   [...$('filters').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j-1));
   cast.forEach((button,j)=>button.setAttribute('aria-pressed',i===j));
-  $('browse').textContent=i<0?'All '+skills.length+' skills':groups[i]+' · '+groupSizes[i]+' skills';
   renderList();
 }
-['All skills',...groups].forEach((name,i)=>{
-  const b=document.createElement('button');b.textContent=name;b.onclick=()=>selectGroup(i-1);
+['All skills',...lanes.map(lane=>lane.label)].forEach((name,i)=>{
+  const b=document.createElement('button');b.textContent=name;b.onclick=()=>selectLane(i-1);
   $('filters').append(b);
 });
+$('legend').innerHTML=starArt+'Key skill';
 $('count').setAttribute('aria-live','polite');
 $('search').oninput=renderList;
-$('clear').onclick=()=>{$('search').value='';selectGroup(-1);$('search').focus()};
+function showAll(){$('search').value='';selectLane(-1)}
+$('clear').onclick=()=>{showAll();$('search').focus()};
 document.addEventListener('keydown',e=>{
   if(e.key==='/'&&!modal.open&&e.target!==$('search')&&!e.ctrlKey&&!e.metaKey){
     e.preventDefault();$('search').focus();
@@ -156,10 +210,10 @@ document.addEventListener('keydown',e=>{
 $('guide').onclick=$('help').onclick=()=>{
   openPanel('Getting started','How to use a skill',
     '<p>A skill is a set of instructions you can take between AI assistants. Try one on a small decision first.</p>'+
-    '<p>Pick a character to jump into a scene at Moonlight Cinema. Change a setting or try an action. The character explains what changed.</p>'+
-    '<p>These examples run locally with invented data. Nothing gets sent, charged or booked. Open the instructions below the example for the actual skill. Copy it into your AI chat and add your own task.</p>'+
-    '<button id="start" class="solid">Try Claim Tags</button>');
-  $('start').onclick=()=>{modal.close();selectGroup(-1);openSkill(skills[0])};
+    '<p>Pick a lane or search for a problem, then open a skill. Read it in one line, in plain English or in full. A gold star marks the key skills in each lane.</p>'+
+    '<p>Copy the full skill, paste it into your AI chat and add your own task.</p>'+
+    '<button id="start" class="solid">Open Claim Tags</button>');
+  $('start').onclick=()=>{showAll();openSkill(skills.find(s=>s.slug==='claim-tags'))};
 };
 $('credits').onclick=()=>openPanel('CStacK','Licence & credits',
   '<p>The skill collection and its practice cases are available under the <a class="link" href="LICENSE">MIT licence</a>. Copyright © 2026 cruisnn.</p>'+
@@ -209,9 +263,9 @@ function skyArt(){
   }
   $('night').innerHTML=stars+'<g fill="none" stroke="#a69dfd" stroke-width="2" stroke-linecap="round" opacity=".5"><path d="M34 343Q-37 262 108 261T301 154M968 380C1300 324 1136 184 1270 161M364 72Q403 36 452 48M996 74Q1088 21 1122 73" stroke-dasharray="3 10"/><path d="M326 58l40-18m-27 28 19-7M889 39l58 17m-29 0 15 5"/></g>';
 }
-function pal(i,prefix='shell'){
+function pal(i){
   const [bright,deep]=[['#ff9396','#fb516c'],['#7bf7f4','#20bfcf'],['#d9b5ff','#9864ee'],['#ffe686','#ffa83c'],['#98f5be','#36b686']][i];
-  const id=prefix+i, fill='url(#'+id+')';
+  const id='shell'+i, fill='url(#'+id+')';
   const shell=[
     'M27 105C27 56 70 35 120 39C179 43 207 78 196 126C190 157 159 178 121 178L83 198Q74 201 79 171Q24 158 27 105Z',
     'M30 105Q30 56 90 56H133Q194 56 194 109V139Q193 177 143 180H82Q30 178 30 138Z',
@@ -243,55 +297,30 @@ function pal(i,prefix='shell'){
   }).join('');
   const mouth=['M100 131q12 16 24 0','M104 132q8 10 16 0','M100 131q6 10 12 0q6 10 12 0','M100 141q12 19 24 0Z','M101 139q11 15 22 0'][i];
   const hand=i===0||i===4?'':'<g class="paws" fill="'+fill+'"><path d="M40 132Q25 111 15 129Q6 148 32 162Q54 166 51 149Z"/><path d="M182 132Q193 105 205 116Q222 129 202 154Q182 168 176 148Z"/></g>';
-  const gear=[
-    '<g fill="none" stroke="#2a1b43" stroke-width="6"><circle cx="80" cy="115" r="25"/><circle cx="144" cy="115" r="25"/><path d="M105 112q7-6 14 0M55 111l-14-6M169 111l14-6"/></g>',
-    '<path fill="#ffe568" d="M127 32L109 30 142 -9 136 12 154 12 118 49Z"/><path d="M60 107l19-12m-15 20 12-8" stroke="white" stroke-width="3"/>',
-    '<path fill="#ffcf47" d="M84 69L71 29 98 42 114 14 130 42 155 29 143 69Z"/><path d="M105 52l9-13 9 13-9 12Z" fill="#fe7799" stroke-width="3"/>',
-    '<path d="M38 98Q114 67 186 100L179 81Q111 47 44 79Z" fill="#ff7166"/><path d="M108 81L94 79 123 48 117 66 130 66 102 98Z" fill="#fff18f" stroke-width="4"/>',
-    '<path d="M53 60Q63 20 112 20T171 60Z" fill="#658aff"/><path d="M51 57H176Q164 86 107 75L51 66Z" fill="#4352ac"/>'+sparkle(113,43,1.1,'#ffdf60')
-  ][i];
   return '<svg class="buddy" viewBox="0 0 224 222" aria-hidden="true"><defs>'+gradient(id,['#fff7e7',bright,bright,deep],true)+'</defs>'+
-    '<g class="boost">'+sparkle(20,49,1.7,'#ffef83')+sparkle(193,26,1.1,'#fff')+'<path fill="#ffd861" stroke="#fff5ab" stroke-width="4" d="M16 161L-5 106L22 120L6 45L56 79L50 9L103 52L130 -12L149 57L210 18L192 85L232 60L218 150L173 184H48Z"/></g>'+
     '<g stroke="#161337" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">'+behind+'<path d="'+shell+'" fill="'+fill+'"/>'+extras+
     (bot?'<rect x="48" y="82" width="128" height="73" rx="32" fill="#191932" stroke="#141333" stroke-width="4"/><path d="M63 99q5-9 24-9h34" fill="none" stroke="#41446c" stroke-width="4"/>':'')+
-    '<g stroke="none">'+eyes+'<path d="'+mouth+'" stroke="'+ink+'" stroke-width="5" fill="'+(i===3?'#ef6d75':'none')+'"/></g>'+hand+
-    '<g class="badge">'+gear+'</g></g></svg>';
+    '<g stroke="none">'+eyes+'<path d="'+mouth+'" stroke="'+ink+'" stroke-width="5" fill="'+(i===3?'#ef6d75':'none')+'"/></g>'+hand+'</g></svg>';
 }
 lettering();
 skyArt();
-const cast=categories.map(({label,art},i)=>{
+const cast=lanes.map(({group,label,art},i)=>{
   const button=document.createElement('button');
   button.className='pal pal'+i;
-  button.setAttribute('aria-label',label+', '+groupSizes[i]+' skills');
-  button.setAttribute('aria-controls','workshop library');
+  button.setAttribute('aria-label',label+', '+countLabel(skills.filter(s=>s.group===group).length));
+  button.setAttribute('aria-controls','library');
   button.innerHTML=pal(art)+'<span class="job">'+label+'</span>';
   button.onclick=()=>{
     stopShow();
     $('search').value='';
-    selectGroup(i);
-    power(false);
+    selectLane(i===active?-1:i);
     bounce(i);
-    openSkill(skills.find(s=>s.slug===categories[i].example));
+    $('library').focus({preventScroll:true});
+    $('library').scrollIntoView();
   };
   $('crew').append(button);
   return button;
 });
-function power(boost){
-  $('sky').classList.toggle('charged',boost);
-  $('cue').textContent='Pick a character to see a skill in action.';
-  $('power').setAttribute('aria-pressed',boost);
-  $('charge').textContent=boost?'Power down':'Power up';
-}
-$('power').onclick=()=>{
-  const boost=!$('sky').classList.contains('charged');
-  power(boost);
-  if(boost){
-    perform(true);
-    selectGroup(-1);
-    openSkill(skills.find(s=>s.slug==='super-saiyan'),false);
-    $('cue').textContent='Power up the projector in the example below.';
-  }else stopShow();
-};
 const playing=new Set();
 function animate(el,frames,duration,delay=0){
   if(motion.matches)return;
@@ -307,30 +336,7 @@ function bounce(i,delay=0){
     {transform:'none'}],560,delay);
 }
 function stopShow(){for(const anim of playing)anim.cancel();playing.clear()}
-// Use the rendered positions so the star also visits the second row on phones.
-const spark=document.createElement('span');
-spark.id='spark';
-spark.innerHTML='<svg viewBox="-12 -14 24 28" aria-hidden="true">'+sparkle(0,0,1,'#fff8a8')+'</svg>';
-$('sky').append(spark);
-function passStar(){
-  const bounds=$('sky').getBoundingClientRect();
-  const anchors=cast.map(el=>{
-    const box=el.querySelector('svg').getBoundingClientRect();
-    return [box.left-bounds.left+box.width/2,box.top-bounds.top+box.height*.28];
-  });
-  const frames=[];
-  for(let j=0;j<anchors.length-1;j++){
-    const [x,y]=anchors[j], [u,v]=anchors[j+1];
-    for(let k=0;k<=16;k++){
-      const p=k/16;
-      const arc=Math.min(54,Math.abs(u-x)*.24);
-      const tx=x+(u-x)*p, ty=y+(v-y)*p-4*p*(1-p)*arc;
-      frames.push({transform:'translate('+tx+'px,'+ty+'px) rotate('+(j+p)*180+'deg)',opacity:1});
-    }
-  }
-  animate(spark,frames,1260,110);
-}
-function perform(boost=false){
+function perform(){
   stopShow();
   if(motion.matches)return;
   const beats=[0,.18,.32,.38,.47,.53,.62,.69,1];
@@ -344,18 +350,8 @@ function perform(boost=false){
       {transform:'translateY(-5px) scale(1.08)',opacity:1,offset:.73},
       {transform:'none',opacity:1}],300,350+270*j);
   }
-  cast.forEach((button,i)=>{
-    const time=boost?1260*i/(cast.length-1):280+225*i;
-    bounce(i,time);
-    if(boost)button.querySelectorAll('.boost,.badge').forEach(part=>{
-      animate(part,[{opacity:0,scale:0.3},{opacity:1,scale:1.16,offset:.72},{opacity:1,scale:1}],320,time+100);
-    });
-  });
+  cast.forEach((_,i)=>bounce(i,280+225*i));
   animate($('glyph5'),[{rotate:'0deg'},{rotate:'12deg'},{rotate:'-4deg'},{rotate:'0deg'}],430,1070);
-  if(boost){
-    passStar();
-    animate($('night'),[{transform:'scale(.8)',opacity:.35},{transform:'scale(1.12)',opacity:1},{transform:'none'}],1200);
-  }
 }
 $('again').onclick=$('replay').onclick=()=>perform();
 motion.addEventListener('change',()=>{if(motion.matches)stopShow()});
@@ -365,5 +361,5 @@ new IntersectionObserver(entries=>{
 }).observe($('sky'));
 if(!requested&&location.hash!=='#library')perform();
 
-selectGroup(-1);
-openSkill(requested||skills[0],Boolean(requested)&&location.hash!=='#library');
+selectLane(-1);
+if(requested)openSkill(requested);
